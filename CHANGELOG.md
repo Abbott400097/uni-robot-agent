@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add offline `RunRecord.replan_summary()` to count failed jobs with explicit
+  replan readiness, unresolved requirements and operator blocks.
+
 - Read archived Web monitor snapshots as UTF-8 so recorded camera frames
   remain visible when labels or snapshot state contain non-ASCII text.
 
