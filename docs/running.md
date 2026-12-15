@@ -764,8 +764,12 @@ Direct/Hybrid outputs and tool execution are unchanged.
 Select `--context-policy observation_window --context-observation-horizon 2`
 independently of the tool profile. This policy supports Responses and
 GenerateContent histories. It keeps the latest two distinct tool-observation
-groups, removing older images and their inline matrices together. Derived images
-such as `locate` overlays have a separate per-snapshot limit of four by default
+groups, removing older images and their inline matrices together. With an
+observation profile, captures and reads of the same `source_snapshot_id` share
+one group. Use `get_observation` with the retained `observation_id` to retrieve
+an older view. A read before the first capture does not occupy a group.
+
+Derived images such as `locate` overlays have a separate per-snapshot limit of four by default
 (`--context-max-derived-images-per-snapshot`), so repeated localization does not
 make one protected snapshot unbounded. The default `--context-keep-recent-blocks 4` retains camera descriptive metadata for the latest
 four observation groups; older groups retain snapshot/time/camera references and
