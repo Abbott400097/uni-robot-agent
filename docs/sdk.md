@@ -250,6 +250,30 @@ trajectory; Claude records native model exchanges but currently reports that SFT
 export is not implemented. This does not turn a successful agent run into a failed
 episode. Check `record["train_error"]` separately from the official outcome.
 
+### Inspect replan readiness offline
+
+For a saved [replanning](architecture.md#execution-modes) run:
+
+```python
+summary = record.replan_summary()
+print(summary.ready, summary.unresolved, summary.operator_required)
+print(summary.ready_fraction, record.result["task_success"])
+```
+
+This reads the trajectory only. It counts each failed job once, using the
+original `ToolResult` whose execution ID matches the reported failed job ID.
+Repeated refusals and stale observations do not create failures. A successful
+observation explicitly reporting `ready_to_replan` and a snapshot for that job
+counts as ready. Operator blocks take precedence. Other identified failures
+are unresolved in the recording, including when evidence is incomplete.
+
+`ready_fraction` divides ready jobs by all identified failures (including
+operator blocks), or is `None` with no denominator. It does **not** indicate
+that a new action ran or that the task succeeded. Check `unmatched_ready`
+(jobs lacking an original failure) and `unlinked_reports` (individual reports
+without a job ID, including inline actions, or unusable readiness reports)
+before comparing recordings. Missing IDs are never inferred from timestamps.
+
 ## View SDK results
 
 Use the same directory viewer after finalization:

@@ -30,6 +30,18 @@ def estimate_context(body, *, tokens_per_image=1536):
             "images": images*tokens_per_image, "image_count": images}
 
 
+def _profile_snapshot_id(payload: dict) -> str | None:
+    """Observation profiles attach RGB in image_cameras order without a calibration map."""
+    metadata = payload.get("observation")
+    if not isinstance(metadata, dict) or "cameras" in metadata:
+        return None
+    observation_id = metadata.get("observation_id")
+    snapshot_id = metadata.get("source_snapshot_id")
+    if not isinstance(observation_id, str) or not observation_id:
+        return None
+    return snapshot_id if isinstance(snapshot_id, str) and snapshot_id else None
+
+
 @dataclass
 class Observation:
     payload: dict[str, Any]
@@ -46,7 +58,8 @@ class Observation:
 
     @property
     def key(self):
-        return str(self.payload.get("snapshot_id") or self.metadata.get("artifact_ref")
+        return str(self.payload.get("snapshot_id") or _profile_snapshot_id(self.payload)
+                   or self.metadata.get("artifact_ref")
                    or self.metadata.get("observation_path") or self.call_id)
 
     def evict(self, *, compact_metadata):
@@ -97,13 +110,20 @@ def _observation(slots, images, call_id, index):
     matches = []
     for payload, save in slots:
         metadata = payload.get("observation", payload)
+        # get_latest_observation returns a null observation before the first capture.
+        if not isinstance(metadata, dict):
+            continue
         cameras = metadata.get("cameras" if "observation" in payload else "camera_calibration")
         names = metadata.get("image_cameras")
         archived = metadata.get("images_omitted") is True and names == [] and not images
         if archived:
             names = metadata.get("observed_cameras")
-        if (isinstance(cameras, dict) and isinstance(names, list) and names
-                and (archived or len(names) == len(images)) and set(names).issubset(cameras)):
+        if not isinstance(names, list) or not names or (not archived and len(names) != len(images)):
+            continue
+        if not all(isinstance(name, str) and name for name in names):
+            continue
+        profile = _profile_snapshot_id(payload) is not None and len(set(names)) == len(names)
+        if profile or (isinstance(cameras, dict) and set(names).issubset(cameras)):
             matches.append(Observation(
                 payload, save, images, call_id, index,
                 pinned=metadata.get("retain_in_context") is True,
