@@ -328,7 +328,7 @@ The default observation profile is `none`. Selecting a built-in profile
 matching `--integration`. Profiles add snapshot and insight tools; freshness
 and state versions describe evidence, not task completion.
 
-Codex can use the identity or sliding-window context policy. History transforms
+Codex can use `identity`, `sliding_window` or `observation_window`. History transforms
 require an explicit provider URL. Claude Code uses its SDK's native model
 configuration and currently supports the identity context policy.
 
