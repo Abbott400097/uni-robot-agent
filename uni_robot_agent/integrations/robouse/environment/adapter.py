@@ -23,6 +23,9 @@ class RoboUseAdapter:
             self.commands = {"arm": episode.backend.control()["drive_opening"]}
             self.camera = WorkerCamera(episode.backend, cameras, depth_enabled)
         else:
+            if kind == "gymrobotics" and episode.backend.u.block_gripper:
+                # Reset can leave a small measured gap even though the drive is locked closed.
+                self.commands["arm"] = 0.0
             views = resolve_cameras(episode.backend, kind, self.binding.model, cameras)
             self.camera = CameraCapture(self.binding.model, self.binding.data, views, depth_enabled=depth_enabled)
         self.closed = False

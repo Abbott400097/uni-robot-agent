@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Initialize the locked Fetch gripper command to zero in RoboUse so a first
+  pose-only move or hold does not request the small gap measured at reset.
 - Add offline `RunRecord.replan_summary()` to count failed jobs with explicit
   replan readiness, unresolved requirements and operator blocks.
 - Apply `observation_window` to observation profile images and allow
