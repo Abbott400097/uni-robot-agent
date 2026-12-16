@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add offline `RunRecord.replan_summary()` to count failed jobs with explicit
+  replan readiness, unresolved requirements and operator blocks.
 - Apply `observation_window` to observation profile images and allow
   `get_latest_observation` before the first capture.
 
